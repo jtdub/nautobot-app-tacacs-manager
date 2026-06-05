@@ -12,6 +12,8 @@ from tacacs_manager.api import serializers
 
 
 class TacacsServerUIViewSet(NautobotUIViewSet):
+    """UI viewset for the TacacsServer model."""
+
     queryset = models.TacacsServer.objects.all()
     table_class = tables.TacacsServerTable
     form_class = forms.TacacsServerForm
@@ -44,6 +46,8 @@ class TacacsServerUIViewSet(NautobotUIViewSet):
 
 
 class TacacsGroupUIViewSet(NautobotUIViewSet):
+    """UI viewset for the TacacsGroup model."""
+
     queryset = models.TacacsGroup.objects.all()
     table_class = tables.TacacsGroupTable
     form_class = forms.TacacsGroupForm
@@ -57,6 +61,8 @@ class TacacsGroupUIViewSet(NautobotUIViewSet):
 
 
 class TacacsProfileUIViewSet(NautobotUIViewSet):
+    """UI viewset for the TacacsProfile model."""
+
     queryset = models.TacacsProfile.objects.all()
     table_class = tables.TacacsProfileTable
     form_class = forms.TacacsProfileForm
@@ -65,11 +71,15 @@ class TacacsProfileUIViewSet(NautobotUIViewSet):
     serializer_class = serializers.TacacsProfileSerializer
 
     object_detail_content = ObjectDetailContent(
-        panels=[ObjectFieldsPanel(weight=100, section=SectionChoices.FULL_WIDTH, fields=["name", "description", "script"])]
+        panels=[
+            ObjectFieldsPanel(weight=100, section=SectionChoices.FULL_WIDTH, fields=["name", "description", "script"])
+        ]
     )
 
 
 class TacacsUserUIViewSet(NautobotUIViewSet):
+    """UI viewset for the TacacsUser model."""
+
     queryset = models.TacacsUser.objects.all().prefetch_related("groups")
     table_class = tables.TacacsUserTable
     form_class = forms.TacacsUserForm
@@ -89,6 +99,8 @@ class TacacsUserUIViewSet(NautobotUIViewSet):
 
 
 class TacacsClientUIViewSet(NautobotUIViewSet):
+    """UI viewset for the TacacsClient model."""
+
     queryset = models.TacacsClient.objects.select_related("device", "server", "key_secret").all()
     table_class = tables.TacacsClientTable
     form_class = forms.TacacsClientForm
@@ -108,6 +120,8 @@ class TacacsClientUIViewSet(NautobotUIViewSet):
 
 
 class TacacsRuleUIViewSet(NautobotUIViewSet):
+    """UI viewset for the TacacsRule model."""
+
     queryset = models.TacacsRule.objects.select_related("server", "match_group", "profile").all()
     table_class = tables.TacacsRuleTable
     form_class = forms.TacacsRuleForm

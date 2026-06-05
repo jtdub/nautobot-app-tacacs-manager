@@ -6,6 +6,8 @@ from tacacs_manager.models import TacacsProfile
 
 
 class TacacsProfileAPITest(APIViewTestCases.APIViewTestCase):
+    """REST API tests for the TacacsProfile model."""
+
     model = TacacsProfile
     create_data = [
         {"name": "api-profile-1", "script": "permit"},

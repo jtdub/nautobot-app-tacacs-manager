@@ -1,1 +1,17 @@
-true
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/jtdub/nautobot-app-tacacs-manager/develop/tacacs_manager/app-config-schema.json",
+    "$comment": "TBD: Update $id, replace `develop` with the future release tag",
+    "type": "object",
+    "properties": {
+        "default_ssh_port": {
+            "type": "integer",
+            "default": 22
+        },
+        "default_reload_command": {
+            "type": "string",
+            "default": "systemctl reload tac_plus-ng"
+        }
+    },
+    "additionalProperties": false
+}

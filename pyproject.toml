@@ -88,9 +88,13 @@ no-docstring-rgx = "^(_|test_|Meta$)"
 disable = """,
     line-too-long,
     too-many-positional-arguments,
+    too-many-ancestors,
+    too-few-public-methods,
+    arguments-differ,
     nb-warn-dunder-filter-field,
     nb-no-search-function,
     nb-no-char-filter-q,
+    nb-use-fields-all,
 """
 
 [tool.pylint.miscellaneous]

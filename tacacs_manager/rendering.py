@@ -21,7 +21,7 @@ def _environment():
         trim_blocks=True,
         lstrip_blocks=True,
         keep_trailing_newline=True,
-        autoescape=False,  # this is a device config, not HTML
+        autoescape=False,  # noqa: S701 - device config output, not HTML; escaping would corrupt it
         undefined=StrictUndefined,
     )
 
@@ -34,7 +34,7 @@ def build_context(server, *, reveal_keys=True):
     unless ``reveal_keys`` is False (used when keys must not be materialized).
     """
     # Imported lazily so this module (and render_from_context) is importable without Django.
-    from tacacs_manager.models import TacacsGroup, TacacsProfile, TacacsUser
+    from tacacs_manager.models import TacacsGroup, TacacsProfile, TacacsUser  # pylint: disable=import-outside-toplevel
 
     clients = []
     for client in server.clients.select_related("device", "key_secret").all():

@@ -7,6 +7,8 @@ from tacacs_manager.models import TacacsProfile
 
 
 class TacacsProfileFilterTest(FilterTestCases.FilterTestCase):
+    """FilterSet tests for the TacacsProfile model."""
+
     queryset = TacacsProfile.objects.all()
     filterset = TacacsProfileFilterSet
     generic_filter_tests = [

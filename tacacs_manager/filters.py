@@ -1,7 +1,12 @@
 """FilterSets for the TACACS Manager app."""
 
-from nautobot.apps.filters import BaseFilterSet, NaturalKeyOrPKMultipleChoiceFilter, SearchFilter, StatusModelFilterSetMixin
-
+from nautobot.apps.filters import (
+    BaseFilterSet,
+    NaturalKeyOrPKMultipleChoiceFilter,
+    NautobotFilterSet,
+    SearchFilter,
+    StatusModelFilterSetMixin,
+)
 from nautobot.dcim.models import Device
 from nautobot.extras.models import SecretsGroup
 
@@ -15,7 +20,9 @@ from tacacs_manager.models import (
 )
 
 
-class TacacsServerFilterSet(StatusModelFilterSetMixin, BaseFilterSet):
+class TacacsServerFilterSet(StatusModelFilterSetMixin, NautobotFilterSet):
+    """FilterSet for the TacacsServer model."""
+
     q = SearchFilter(filter_predicates={"name": "icontains", "hostname": "icontains", "description": "icontains"})
     secrets_group = NaturalKeyOrPKMultipleChoiceFilter(
         queryset=SecretsGroup.objects.all(),
@@ -24,11 +31,15 @@ class TacacsServerFilterSet(StatusModelFilterSetMixin, BaseFilterSet):
     )
 
     class Meta:
+        """Meta attributes."""
+
         model = TacacsServer
-        fields = ["id", "name", "hostname", "ssh_port"]
+        fields = ["id", "name", "hostname", "ssh_port", "tags"]
 
 
 class TacacsGroupFilterSet(BaseFilterSet):
+    """FilterSet for the TacacsGroup model."""
+
     q = SearchFilter(filter_predicates={"name": "icontains", "description": "icontains"})
     parent = NaturalKeyOrPKMultipleChoiceFilter(
         queryset=TacacsGroup.objects.all(),
@@ -37,19 +48,27 @@ class TacacsGroupFilterSet(BaseFilterSet):
     )
 
     class Meta:
+        """Meta attributes."""
+
         model = TacacsGroup
         fields = ["id", "name"]
 
 
-class TacacsProfileFilterSet(BaseFilterSet):
+class TacacsProfileFilterSet(NautobotFilterSet):
+    """FilterSet for the TacacsProfile model."""
+
     q = SearchFilter(filter_predicates={"name": "icontains", "script": "icontains", "description": "icontains"})
 
     class Meta:
+        """Meta attributes."""
+
         model = TacacsProfile
-        fields = ["id", "name"]
+        fields = ["id", "name", "tags"]
 
 
-class TacacsUserFilterSet(BaseFilterSet):
+class TacacsUserFilterSet(NautobotFilterSet):
+    """FilterSet for the TacacsUser model."""
+
     q = SearchFilter(filter_predicates={"username": "icontains", "description": "icontains"})
     groups = NaturalKeyOrPKMultipleChoiceFilter(
         queryset=TacacsGroup.objects.all(),
@@ -58,11 +77,15 @@ class TacacsUserFilterSet(BaseFilterSet):
     )
 
     class Meta:
+        """Meta attributes."""
+
         model = TacacsUser
-        fields = ["id", "username", "enabled"]
+        fields = ["id", "username", "enabled", "tags"]
 
 
-class TacacsClientFilterSet(BaseFilterSet):
+class TacacsClientFilterSet(NautobotFilterSet):
+    """FilterSet for the TacacsClient model."""
+
     q = SearchFilter(filter_predicates={"address": "icontains", "description": "icontains"})
     device = NaturalKeyOrPKMultipleChoiceFilter(
         queryset=Device.objects.all(),
@@ -76,11 +99,15 @@ class TacacsClientFilterSet(BaseFilterSet):
     )
 
     class Meta:
+        """Meta attributes."""
+
         model = TacacsClient
-        fields = ["id", "address"]
+        fields = ["id", "address", "tags"]
 
 
-class TacacsRuleFilterSet(BaseFilterSet):
+class TacacsRuleFilterSet(NautobotFilterSet):
+    """FilterSet for the TacacsRule model."""
+
     q = SearchFilter(filter_predicates={"description": "icontains"})
     server = NaturalKeyOrPKMultipleChoiceFilter(
         queryset=TacacsServer.objects.all(),
@@ -99,5 +126,7 @@ class TacacsRuleFilterSet(BaseFilterSet):
     )
 
     class Meta:
+        """Meta attributes."""
+
         model = TacacsRule
-        fields = ["id", "weight", "enabled"]
+        fields = ["id", "weight", "enabled", "tags"]

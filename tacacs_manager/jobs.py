@@ -21,7 +21,7 @@ from nautobot.extras.choices import SecretsGroupAccessTypeChoices, SecretsGroupS
 from tacacs_manager.models import TacacsServer
 from tacacs_manager.rendering import mask_secrets, render_aaa_cfg
 
-name = "TACACS Manager"
+name = "TACACS Manager"  # pylint: disable=invalid-name  # Nautobot Job grouping name
 
 
 class TacacsDeployError(Exception):
@@ -30,13 +30,13 @@ class TacacsDeployError(Exception):
 
 def _load_private_key(key_str):
     """Load a private key string into a Paramiko key, trying common key types."""
-    import paramiko
+    import paramiko  # pylint: disable=import-outside-toplevel
 
     last_exc = None
     for key_cls in (paramiko.Ed25519Key, paramiko.ECDSAKey, paramiko.RSAKey):
         try:
             return key_cls.from_private_key(io.StringIO(key_str))
-        except Exception as exc:  # noqa: BLE001 - try the next key type
+        except Exception as exc:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             last_exc = exc
     raise TacacsDeployError(f"Could not parse the SSH private key from the Secrets Group: {last_exc}")
 
@@ -49,6 +49,8 @@ class DeployTacacsConfig(Job):
     dryrun = DryRunVar(description="Render and syntax-check only; do not modify the server.")
 
     class Meta:
+        """Meta attributes."""
+
         name = "Deploy tac_plus-ng configuration"
         description = "Render the AAA include from Nautobot, validate it, swap it in, and SIGHUP-reload."
         dryrun_default = False
@@ -57,7 +59,7 @@ class DeployTacacsConfig(Job):
 
     # -- SSH helpers --------------------------------------------------------
     def _connect(self, server):
-        import paramiko
+        import paramiko  # pylint: disable=import-outside-toplevel
 
         username = server.secrets_group.get_secret_value(
             access_type=SecretsGroupAccessTypeChoices.TYPE_SSH,
@@ -86,7 +88,8 @@ class DeployTacacsConfig(Job):
             connect_kwargs["pkey"] = _load_private_key(key_str)
         except TacacsDeployError:
             raise
-        except Exception:  # noqa: BLE001 - no key secret; try a password
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
+            # No key secret in the group; fall back to a password.
             connect_kwargs["password"] = server.secrets_group.get_secret_value(
                 access_type=SecretsGroupAccessTypeChoices.TYPE_SSH,
                 secret_type=SecretsGroupSecretTypeChoices.TYPE_PASSWORD,
@@ -112,13 +115,14 @@ class DeployTacacsConfig(Job):
         return out if rc == 0 else ""
 
     def _upload(self, ssh, content, remote_path):
-        from scp import SCPClient
+        from scp import SCPClient  # pylint: disable=import-outside-toplevel
 
         with SCPClient(ssh.get_transport()) as scp:
             scp.putfo(io.BytesIO(content.encode()), remote_path)
 
     # -- main ---------------------------------------------------------------
-    def run(self, *, server, show_diff, dryrun):  # noqa: PLR0915 - linear deploy sequence
+    def run(self, *, server, show_diff, dryrun):  # noqa: PLR0915  # pylint: disable=too-many-locals
+        """Render, validate, deploy, and reload the AAA include on ``server``."""
         cfg_dir = server.config_dir.rstrip("/")
         include_path = f"{cfg_dir}/{server.include_filename}"
         new_path = f"{include_path}.new"
@@ -176,7 +180,7 @@ class DeployTacacsConfig(Job):
             self.logger.info("Reloading daemon: `%s`", server.reload_command)
             try:
                 self._run(ssh, server.reload_command)
-                self._verify(ssh, server)
+                self._verify(ssh)
             except TacacsDeployError as exc:
                 self.logger.error("Reload/verify failed (%s) — restoring previous config.", exc)
                 self._run(ssh, f"mv {shlex.quote(bak_path)} {shlex.quote(include_path)}", check=False)
@@ -188,7 +192,7 @@ class DeployTacacsConfig(Job):
         finally:
             ssh.close()
 
-    def _verify(self, ssh, server):
+    def _verify(self, ssh):
         """Best-effort check that the daemon is alive after reload."""
         rc, out, _ = self._run(ssh, "systemctl is-active tac_plus-ng", check=False)
         if rc == 0 and "active" in out:

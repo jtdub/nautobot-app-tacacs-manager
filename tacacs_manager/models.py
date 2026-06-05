@@ -10,11 +10,12 @@ membership -> profile mapping via the ruleset).
 
 from django.core.exceptions import ValidationError
 from django.db import models
+from nautobot.apps.models import OrganizationalModel, PrimaryModel, StatusField, extras_features
 
-from nautobot.apps.models import extras_features, OrganizationalModel, PrimaryModel, StatusField
 
-
-@extras_features("custom_fields", "custom_validators", "export_templates", "graphql", "relationships", "webhooks", "statuses")
+@extras_features(
+    "custom_fields", "custom_validators", "export_templates", "graphql", "relationships", "webhooks", "statuses"
+)
 class TacacsServer(PrimaryModel):
     """A tac_plus-ng server (a Linux host) that this app deploys configuration to."""
 
@@ -59,11 +60,14 @@ class TacacsServer(PrimaryModel):
     description = models.CharField(max_length=255, blank=True)
 
     class Meta:
+        """Meta attributes."""
+
         ordering = ["name"]
         verbose_name = "TACACS server"
         verbose_name_plural = "TACACS servers"
 
     def __str__(self):
+        """Return the string representation."""
         return self.name
 
 
@@ -83,14 +87,18 @@ class TacacsGroup(OrganizationalModel):
     )
 
     class Meta:
+        """Meta attributes."""
+
         ordering = ["name"]
         verbose_name = "TACACS group"
         verbose_name_plural = "TACACS groups"
 
     def __str__(self):
+        """Return the string representation."""
         return self.name
 
     def clean(self):
+        """Validate that the group is not its own parent."""
         super().clean()
         if self.parent and self.parent == self:
             raise ValidationError({"parent": "A group cannot be its own parent."})
@@ -107,11 +115,14 @@ class TacacsProfile(PrimaryModel):
     description = models.CharField(max_length=255, blank=True)
 
     class Meta:
+        """Meta attributes."""
+
         ordering = ["name"]
         verbose_name = "TACACS profile"
         verbose_name_plural = "TACACS profiles"
 
     def __str__(self):
+        """Return the string representation."""
         return self.name
 
 
@@ -130,11 +141,14 @@ class TacacsUser(PrimaryModel):
     description = models.CharField(max_length=255, blank=True)
 
     class Meta:
+        """Meta attributes."""
+
         ordering = ["username"]
         verbose_name = "TACACS user"
         verbose_name_plural = "TACACS users"
 
     def __str__(self):
+        """Return the string representation."""
         return self.username
 
 
@@ -172,11 +186,14 @@ class TacacsClient(PrimaryModel):
     natural_key_field_names = ["device"]
 
     class Meta:
+        """Meta attributes."""
+
         ordering = ["device"]
         verbose_name = "TACACS client"
         verbose_name_plural = "TACACS clients"
 
     def __str__(self):
+        """Return the string representation."""
         return f"{self.device} (TACACS client)"
 
     @property
@@ -190,11 +207,10 @@ class TacacsClient(PrimaryModel):
         return None
 
     def clean(self):
+        """Validate that the client has a resolvable source address."""
         super().clean()
         if not self.address and not getattr(self.device, "primary_ip", None):
-            raise ValidationError(
-                "Device has no primary IP; set an explicit `address` override for this client."
-            )
+            raise ValidationError("Device has no primary IP; set an explicit `address` override for this client.")
 
 
 @extras_features("custom_fields", "custom_validators", "export_templates", "graphql", "relationships", "webhooks")
@@ -226,10 +242,13 @@ class TacacsRule(PrimaryModel):
     description = models.CharField(max_length=255, blank=True)
 
     class Meta:
+        """Meta attributes."""
+
         ordering = ["server", "weight", "match_group"]
         verbose_name = "TACACS rule"
         verbose_name_plural = "TACACS rules"
         unique_together = [["server", "match_group", "profile"]]
 
     def __str__(self):
+        """Return the string representation."""
         return f"[{self.weight}] {self.match_group} -> {self.profile}"

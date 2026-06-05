@@ -34,10 +34,13 @@ def _job():
 
 
 class DeployJobSequenceTest(TestCase):
+    """Tests for the DeployTacacsConfig deploy sequence."""
+
     def _patches(self, job, *, current="", syntax_ok=True):
         run = mock.MagicMock()
 
-        def fake_run(ssh, command, *, check=True):
+        def fake_run(ssh, command, *, check=True):  # pylint: disable=unused-argument
+            # Signature mirrors DeployTacacsConfig._run; ssh/check are accepted but unused.
             if "-P" in command and not syntax_ok:
                 raise TacacsDeployError("syntax error")
             return (0, "active", "")
@@ -59,7 +62,11 @@ class DeployJobSequenceTest(TestCase):
             result = job.run(server=_server(), show_diff=True, dryrun=True)
         self.assertIn("Dry-run", result)
         # No swap into the live include path on a dry run.
-        applied = [c for c in run.call_args_list if "mv " in c.args[1] and "aaa.cfg.new" in c.args[1] and c.args[1].endswith("/aaa.cfg")]
+        applied = [
+            c
+            for c in run.call_args_list
+            if "mv " in c.args[1] and "aaa.cfg.new" in c.args[1] and c.args[1].endswith("/aaa.cfg")
+        ]
         self.assertEqual(applied, [])
 
     def test_apply_swaps_and_reloads(self):

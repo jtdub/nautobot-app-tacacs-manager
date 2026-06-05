@@ -1,7 +1,6 @@
 """Forms for the TACACS Manager app (object create/edit, filter, bulk-edit)."""
 
 from django import forms
-
 from nautobot.apps.forms import (
     NautobotBulkEditForm,
     NautobotFilterForm,
@@ -23,7 +22,11 @@ from tacacs_manager.models import (
 # TacacsServer
 # ---------------------------------------------------------------------------
 class TacacsServerForm(NautobotModelForm):
+    """Create/edit form for the TacacsServer model."""
+
     class Meta:
+        """Meta attributes."""
+
         model = TacacsServer
         fields = [
             "name",
@@ -42,16 +45,22 @@ class TacacsServerForm(NautobotModelForm):
 
 
 class TacacsServerFilterForm(StatusModelFilterFormMixin, NautobotFilterForm):
+    """Filter form for the TacacsServer model."""
+
     model = TacacsServer
     q = forms.CharField(required=False, label="Search")
 
 
 class TacacsServerBulkEditForm(NautobotBulkEditForm):
+    """Bulk-edit form for the TacacsServer model."""
+
     pk = forms.ModelMultipleChoiceField(queryset=TacacsServer.objects.all(), widget=forms.MultipleHiddenInput)
     ssh_port = forms.IntegerField(required=False)
     description = forms.CharField(max_length=255, required=False)
 
     class Meta:
+        """Meta attributes."""
+
         nullable_fields = ["description"]
 
 
@@ -59,12 +68,18 @@ class TacacsServerBulkEditForm(NautobotBulkEditForm):
 # TacacsGroup
 # ---------------------------------------------------------------------------
 class TacacsGroupForm(NautobotModelForm):
+    """Create/edit form for the TacacsGroup model."""
+
     class Meta:
+        """Meta attributes."""
+
         model = TacacsGroup
         fields = ["name", "parent", "description"]
 
 
 class TacacsGroupFilterForm(NautobotFilterForm):
+    """Filter form for the TacacsGroup model."""
+
     model = TacacsGroup
     q = forms.CharField(required=False, label="Search")
 
@@ -73,13 +88,19 @@ class TacacsGroupFilterForm(NautobotFilterForm):
 # TacacsProfile
 # ---------------------------------------------------------------------------
 class TacacsProfileForm(NautobotModelForm):
+    """Create/edit form for the TacacsProfile model."""
+
     class Meta:
+        """Meta attributes."""
+
         model = TacacsProfile
         fields = ["name", "script", "description", "tags"]
         widgets = {"script": forms.Textarea(attrs={"rows": 12, "class": "text-monospace"})}
 
 
 class TacacsProfileFilterForm(NautobotFilterForm):
+    """Filter form for the TacacsProfile model."""
+
     model = TacacsProfile
     q = forms.CharField(required=False, label="Search")
 
@@ -88,12 +109,18 @@ class TacacsProfileFilterForm(NautobotFilterForm):
 # TacacsUser
 # ---------------------------------------------------------------------------
 class TacacsUserForm(NautobotModelForm):
+    """Create/edit form for the TacacsUser model."""
+
     class Meta:
+        """Meta attributes."""
+
         model = TacacsUser
         fields = ["username", "groups", "enabled", "description", "tags"]
 
 
 class TacacsUserFilterForm(NautobotFilterForm):
+    """Filter form for the TacacsUser model."""
+
     model = TacacsUser
     q = forms.CharField(required=False, label="Search")
 
@@ -102,12 +129,18 @@ class TacacsUserFilterForm(NautobotFilterForm):
 # TacacsClient
 # ---------------------------------------------------------------------------
 class TacacsClientForm(NautobotModelForm):
+    """Create/edit form for the TacacsClient model."""
+
     class Meta:
+        """Meta attributes."""
+
         model = TacacsClient
         fields = ["device", "server", "key_secret", "address", "description", "tags"]
 
 
 class TacacsClientFilterForm(NautobotFilterForm):
+    """Filter form for the TacacsClient model."""
+
     model = TacacsClient
     q = forms.CharField(required=False, label="Search")
 
@@ -116,11 +149,17 @@ class TacacsClientFilterForm(NautobotFilterForm):
 # TacacsRule
 # ---------------------------------------------------------------------------
 class TacacsRuleForm(NautobotModelForm):
+    """Create/edit form for the TacacsRule model."""
+
     class Meta:
+        """Meta attributes."""
+
         model = TacacsRule
         fields = ["server", "weight", "match_group", "profile", "enabled", "description", "tags"]
 
 
 class TacacsRuleFilterForm(NautobotFilterForm):
+    """Filter form for the TacacsRule model."""
+
     model = TacacsRule
     q = forms.CharField(required=False, label="Search")
