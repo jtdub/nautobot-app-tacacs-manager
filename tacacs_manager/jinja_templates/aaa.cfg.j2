@@ -1,0 +1,56 @@
+{#- tac_plus-ng AAA include, rendered by Nautobot TACACS Manager.
+    DO NOT EDIT ON THE SERVER — changes are overwritten on the next deploy.
+    The server's base config must `include` this file inside its `id = tac_plus-ng { ... }` block. -#}
+# ---------------------------------------------------------------------------
+# Managed by Nautobot TACACS Manager — DO NOT EDIT BY HAND
+# Server: {{ server.name }} ({{ server.hostname }})
+# ---------------------------------------------------------------------------
+
+# --- Clients (NAS devices) ---
+{% for client in clients %}
+device {{ client.name }} {
+    address = {{ client.address }}
+    key = {{ client.key }}
+}
+{% endfor %}
+
+# --- Profiles (authorization) ---
+{% for profile in profiles %}
+profile {{ profile.name }} {
+    script {
+{{ profile.script | indent(width=8, first=True) }}
+    }
+}
+{% endfor %}
+
+# --- Groups ---
+{% for group in groups %}
+group {{ group.name }} {
+{% if group.parent %}
+    member = {{ group.parent.name }}
+{% endif %}
+}
+{% endfor %}
+
+# --- Users (authorization only; authentication handled by PAM/MAVIS) ---
+{% for user in users %}
+user {{ user.username }} {
+{% for g in user.groups.all() %}
+    member = {{ g.name }}
+{% endfor %}
+}
+{% endfor %}
+
+# --- Ruleset (group membership -> profile) ---
+ruleset {
+{% for rule in rules %}
+    rule {
+        script {
+            if (member == {{ rule.match_group.name }}) {
+                profile = {{ rule.profile.name }}
+                permit
+            }
+        }
+    }
+{% endfor %}
+}
